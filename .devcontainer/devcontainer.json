@@ -75,7 +75,7 @@
     }
   },
   // Use 'postStartCommand' to run commands after the container is created.
-  "postStartCommand": "git config --global --add safe.directory '*'",
+  "postStartCommand": "sudo chown -R \"$(id -u):$(id -g)\" data storage && git config --global --add safe.directory '*'",
   // Dynamically append the go-task completion hook into the Zsh profile
   "updateContentCommand": "mkdir -p ~/.zsh/completion && task --completion zsh > ~/.zsh/completion/_task && echo 'fpath=(~/.zsh/completion $fpath)\nautoload -Uz compinit && compinit' >> ~/.zshrc"
 }

@@ -8,7 +8,7 @@ import (
 	"github.com/sirnacou/file-ctrl/backend/internal/modules/storage/adapters/localfs"
 	"github.com/sirnacou/file-ctrl/backend/internal/modules/storage/adapters"
 	"github.com/sirnacou/file-ctrl/backend/internal/modules/storage/app"
-	"github.com/sirnacou/file-ctrl/backend/internal/modules/storage/ports/api"
+	"github.com/sirnacou/file-ctrl/backend/internal/modules/storage/api"
 	"github.com/stephenafamo/bob"
 )
 

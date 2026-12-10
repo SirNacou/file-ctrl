@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useAtom } from '@tanstack/react-store'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import DownloadIcon from '~icons/lucide/download'
+import GridIcon from '~icons/lucide/grid-3x3'
+import ListIcon from '~icons/lucide/list'
 import TrashIcon from '~icons/lucide/trash'
 
 import {
@@ -20,6 +22,7 @@ import {
   FileDownloadLink,
 } from '#/features/explorer/components/download-link.tsx'
 import { FileBreadcrumbs } from '#/features/explorer/components/file-breadcrumb.tsx'
+import { FileGrid } from '#/features/explorer/components/file-grid.tsx'
 import { FileTable, rowSelectionAtom } from '#/features/explorer/components/file-table.tsx'
 import { FileUploadDialog } from '#/features/explorer/components/file-upload-dialog.tsx'
 import { notify } from '#/lib/notify.ts'
@@ -36,6 +39,7 @@ export const Route = createFileRoute('/_protected/storage/$path/$/')({
 function RouteComponent() {
   const navigate = Route.useNavigate()
   const { path, _splat: subpath } = Route.useParams()
+  const [layout, setLayout] = useState<'table' | 'grid'>('table')
 
   const { data } = useSuspenseQuery(
     storageListDirectoryOptions({ path: { storage_path: path }, query: { subpath: subpath } }),
@@ -47,6 +51,10 @@ function RouteComponent() {
     const emptySelection = rowIds.length === 0
     return { rowIds, emptySelection }
   }, [rowSelection])
+
+  useEffect(() => {
+    setRowSelection(() => ({}))
+  }, [path, subpath, setRowSelection])
 
   async function handleItemSelected(item: DirectoryEntry) {
     if (item.is_dir) {
@@ -125,12 +133,43 @@ function RouteComponent() {
         }
       />
       <FileBreadcrumbs />
-      <FileTable
-        storagePath={path}
-        subpath={subpath}
-        data={data.items}
-        itemSelected={handleItemSelected}
-      />
+      <div className="mb-3 flex justify-end">
+        <div className="bg-muted flex rounded-xl p-1" aria-label="File layout">
+          <Button
+            variant={layout === 'table' ? 'secondary' : 'ghost'}
+            size="icon"
+            aria-label="Table layout"
+            aria-pressed={layout === 'table'}
+            onClick={() => setLayout('table')}
+          >
+            <ListIcon />
+          </Button>
+          <Button
+            variant={layout === 'grid' ? 'secondary' : 'ghost'}
+            size="icon"
+            aria-label="Grid layout"
+            aria-pressed={layout === 'grid'}
+            onClick={() => setLayout('grid')}
+          >
+            <GridIcon />
+          </Button>
+        </div>
+      </div>
+      {layout === 'table' ? (
+        <FileTable
+          storagePath={path}
+          subpath={subpath}
+          data={data.items}
+          itemSelected={handleItemSelected}
+        />
+      ) : (
+        <FileGrid
+          storagePath={path}
+          subpath={subpath}
+          data={data.items}
+          itemSelected={handleItemSelected}
+        />
+      )}
     </>
   )
 }

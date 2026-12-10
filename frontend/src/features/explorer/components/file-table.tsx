@@ -1,6 +1,5 @@
 import { createAtom } from '@tanstack/react-store'
 import { useTable, type RowSelectionState } from '@tanstack/react-table'
-import { useEffect } from 'react'
 
 import type { DirectoryEntry } from '#/client/gen/index.ts'
 import {
@@ -41,10 +40,6 @@ export const FileTable = ({ storagePath, subpath, data, itemSelected }: FileTabl
       rowSelection: rowSelectionAtom,
     },
   })
-
-  useEffect(() => {
-    rowSelectionAtom.set(() => ({}))
-  }, [storagePath, subpath])
 
   return (
     <div
