@@ -13,6 +13,7 @@ import (
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/sirnacou/file-ctrl/backend/internal/common"
+	"github.com/sirnacou/file-ctrl/backend/internal/common/config"
 	"github.com/sirnacou/file-ctrl/backend/internal/modules/auth"
 	"github.com/sirnacou/file-ctrl/backend/internal/modules/storage"
 	"golang.org/x/sync/errgroup"
@@ -41,7 +42,7 @@ func NewServer(ctx context.Context) (*Server, error) {
 		return nil, fmt.Errorf("create storage module: %w", err)
 	}
 
-	e := newEcho()
+	e := newEcho(cm.Env)
 	e.Use(am.Middleware())
 
 	humaAPI := newHumaAPI(e)
@@ -64,11 +65,19 @@ func NewServer(ctx context.Context) (*Server, error) {
 	}, nil
 }
 
-func newEcho() *echo.Echo {
+func newEcho(cfg *config.Env) *echo.Echo {
 	e := echo.New()
 	e.Use(middleware.SecureWithConfig(middleware.SecureConfig{
 		ContentTypeNosniff: "nosniff",
 	}))
+	if cfg.IsDev() {
+		e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+			AllowOrigins:     []string{"http://localhost:3000"},
+			AllowMethods:     []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete},
+			AllowHeaders:     []string{echo.HeaderContentType, echo.HeaderAuthorization},
+			AllowCredentials: true,
+		}))
+	}
 	return e
 }
 

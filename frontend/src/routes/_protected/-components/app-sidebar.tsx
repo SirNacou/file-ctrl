@@ -8,7 +8,6 @@ import {
 } from '#/client/gen/@tanstack/react-query.gen.ts'
 import { Button } from '#/components/ui/button.tsx'
 
-import { ThemeToggle } from '../../../components/theme-toggle'
 import {
   Sidebar,
   SidebarContent,
@@ -93,7 +92,6 @@ export const AppSidebar = () => {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <ThemeToggle />
             <Button size={'icon'} onClick={() => logoutMutation.mutate({})}>
               <LogoutIcon />
             </Button>
